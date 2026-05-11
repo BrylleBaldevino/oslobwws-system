@@ -1,0 +1,100 @@
+@model IEnumerable<SmartTourism.Models.Feedback>
+@{
+    ViewData["Title"] = "Feedback List";
+    var tours = ViewBag.Tours as List<SmartTourism.Models.TourPackage>;
+}
+
+<div class="container my-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold"><i class="bi bi-chat-dots me-2 text-primary"></i>All Feedback</h2>
+        <a asp-action="Analytics" class="btn btn-outline-primary">
+            <i class="bi bi-bar-chart me-1"></i>Analytics
+        </a>
+    </div>
+
+    <!-- Filters -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-2 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Filter by Tour</label>
+                    <select name="tourId" class="form-select">
+                        <option value="">All Tours</option>
+                        @foreach (var tour in tours ?? new())
+                        {
+                            <option value="@tour.Id">@tour.PackageName</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Rating</label>
+                    <select name="rating" class="form-select">
+                        <option value="">All Ratings</option>
+                        @for (int i = 5; i >= 1; i--)
+                        {
+                            <option value="@i">@i Stars</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-primary">Filter</button>
+                    <a asp-action="List" class="btn btn-outline-secondary ms-1">Reset</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5 text-muted">
+            <i class="bi bi-inbox display-1"></i>
+            <p class="mt-3">No feedback found.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Tourist</th>
+                        <th>Tour Package</th>
+                        <th>Overall</th>
+                        <th>Guide</th>
+                        <th>Safety</th>
+                        <th>Value</th>
+                        <th>Comments</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var fb in Model)
+                    {
+                        <tr>
+                            <td>
+                                @if (fb.IsAnonymous) { <span class="text-muted fst-italic">Anonymous</span> }
+                                else { @fb.User?.FullName }
+                            </td>
+                            <td><small>@fb.TourPackage?.PackageName</small></td>
+                            <td>
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    <i class="bi @(i <= fb.OverallRating ? "bi-star-fill text-warning" : "bi-star text-muted") small"></i>
+                                }
+                            </td>
+                            <td><span class="badge bg-primary">@fb.GuideRating/5</span></td>
+                            <td><span class="badge bg-info text-dark">@fb.SafetyRating/5</span></td>
+                            <td><span class="badge bg-success">@fb.ValueRating/5</span></td>
+                            <td>
+                                <small class="text-muted">
+                                    @(fb.Comments?.Length > 60 ? fb.Comments[..60] + "..." : fb.Comments ?? "-")
+                                </small>
+                            </td>
+                            <td><small class="text-muted">@fb.SubmittedAt.ToString("MMM dd, yyyy")</small></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

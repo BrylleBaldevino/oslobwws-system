@@ -1,0 +1,121 @@
+
+@model SmartTourism.Models.Feedback
+@{
+    ViewData["Title"] = "Submit Feedback";
+    var booking = ViewBag.Booking as SmartTourism.Models.Booking;
+}
+
+<div class="container my-5" style="max-width: 700px;">
+    <div class="card shadow-sm">
+        <div class="card-header text-white" style="background: linear-gradient(135deg, #006994, #00b4d8);">
+            <h4 class="mb-0"><i class="bi bi-star me-2"></i>Rate Your Experience</h4>
+        </div>
+        <div class="card-body p-4">
+
+            @if (booking != null)
+            {
+                <div class="alert alert-light border mb-4">
+                    <strong>@booking.TourPackage?.PackageName</strong><br />
+                    <small class="text-muted">
+                        <i class="bi bi-calendar me-1"></i>@booking.BookingDate.ToString("MMMM dd, yyyy")
+                        &mdash; Ref: <strong>@booking.ReferenceNumber</strong>
+                    </small>
+                </div>
+            }
+
+            <form asp-action="Submit" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="BookingId" value="@Model.BookingId" />
+                <input type="hidden" name="TourPackageId" value="@Model.TourPackageId" />
+
+                @* Overall Rating *@
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">Overall Experience <span class="text-danger">*</span></label>
+                    <div class="d-flex gap-3 flex-wrap">
+                        @for (int i = 1; i <= 5; i++)
+                        {
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="OverallRating"
+                                       id="overall_@i" value="@i" required />
+                                <label class="form-check-label" for="overall_@i">
+                                    <span class="text-warning">@string.Concat(Enumerable.Repeat("★", i))</span> @i
+                                </label>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                @* Guide Rating *@
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">Guide / Staff <span class="text-danger">*</span></label>
+                    <div class="d-flex gap-3 flex-wrap">
+                        @for (int i = 1; i <= 5; i++)
+                        {
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="GuideRating"
+                                       id="guide_@i" value="@i" required />
+                                <label class="form-check-label" for="guide_@i">
+                                    <span class="text-warning">@string.Concat(Enumerable.Repeat("★", i))</span> @i
+                                </label>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                @* Safety Rating *@
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">Safety Standards <span class="text-danger">*</span></label>
+                    <div class="d-flex gap-3 flex-wrap">
+                        @for (int i = 1; i <= 5; i++)
+                        {
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="SafetyRating"
+                                       id="safety_@i" value="@i" required />
+                                <label class="form-check-label" for="safety_@i">
+                                    <span class="text-warning">@string.Concat(Enumerable.Repeat("★", i))</span> @i
+                                </label>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                @* Value Rating *@
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">Value for Money <span class="text-danger">*</span></label>
+                    <div class="d-flex gap-3 flex-wrap">
+                        @for (int i = 1; i <= 5; i++)
+                        {
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="ValueRating"
+                                       id="value_@i" value="@i" required />
+                                <label class="form-check-label" for="value_@i">
+                                    <span class="text-warning">@string.Concat(Enumerable.Repeat("★", i))</span> @i
+                                </label>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Your Comments</label>
+                    <textarea name="Comments" class="form-control" rows="4"
+                              placeholder="Share your experience to help other tourists..."></textarea>
+                </div>
+
+                <div class="form-check mb-4">
+                    <input type="checkbox" name="IsAnonymous" value="true" class="form-check-input" id="anonCheck" />
+                    <label class="form-check-label" for="anonCheck">Submit anonymously</label>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-success btn-lg">
+                        <i class="bi bi-send me-2"></i>Submit Feedback
+                    </button>
+                    <a asp-controller="Booking" asp-action="MyBookings" class="btn btn-outline-secondary btn-lg">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

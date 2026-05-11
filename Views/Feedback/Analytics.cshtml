@@ -1,0 +1,128 @@
+@model SmartTourism.ViewModels.FeedbackAnalyticsViewModel
+@{
+    ViewData["Title"] = "Feedback Analytics";
+    var ratingLabels = "\"1 Star\",\"2 Stars\",\"3 Stars\",\"4 Stars\",\"5 Stars\"";
+    var ratingData = string.Join(",", Enumerable.Range(1, 5).Select(i =>
+        Model.RatingDistribution.ContainsKey(i) ? Model.RatingDistribution[i] : 0));
+}
+
+<div class="container my-5">
+    <h2 class="fw-bold mb-4"><i class="bi bi-bar-chart-fill me-2 text-primary"></i>Feedback Analytics</h2>
+
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4">
+        @foreach (var (label, value, color, icon) in new[]
+        {
+            ("Total Reviews", Model.TotalFeedbacks.ToString(), "primary", "chat-dots"),
+            ("Overall Avg", Model.AverageOverall.ToString("0.0") + " ★", "warning", "star-fill"),
+            ("Guide Rating", Model.AverageGuide.ToString("0.0") + " ★", "success", "person-check"),
+            ("Safety Rating", Model.AverageSafety.ToString("0.0") + " ★", "info", "shield-check"),
+            ("Value Rating", Model.AverageValue.ToString("0.0") + " ★", "secondary", "cash"),
+            ("Top Package", Model.TopRatedTour, "dark", "trophy"),
+        })
+        {
+            <div class="col-md-2">
+                <div class="card text-center p-3 h-100">
+                    <i class="bi bi-@icon fs-2 text-@color mb-1"></i>
+                    <div class="fw-bold fs-5 text-@color">@value</div>
+                    <small class="text-muted">@label</small>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Charts -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header fw-semibold">Rating Distribution</div>
+                <div class="card-body">
+                    <canvas id="ratingChart" height="180"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header fw-semibold">Average Scores by Category</div>
+                <div class="card-body">
+                    <canvas id="categoryChart" height="180"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Feedback -->
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span class="fw-semibold">Recent Feedback</span>
+            <a asp-action="List" class="btn btn-sm btn-outline-primary">View All</a>
+        </div>
+        <div class="card-body">
+            @if (!Model.RecentFeedbacks.Any())
+            {
+                <p class="text-muted text-center">No feedback yet.</p>
+            }
+            @foreach (var fb in Model.RecentFeedbacks)
+            {
+                <div class="border rounded p-3 mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <strong>@(fb.IsAnonymous ? "Anonymous" : fb.User?.FullName)</strong>
+                        <span class="text-muted small">@fb.SubmittedAt.ToString("MMM dd, yyyy")</span>
+                    </div>
+                    <div class="text-warning small mb-1">
+                        @for (int i = 1; i <= 5; i++)
+                        {
+                            <i class="bi @(i <= fb.OverallRating ? "bi-star-fill" : "bi-star")"></i>
+                        }
+                        <span class="text-muted ms-1">@fb.TourPackage?.PackageName</span>
+                    </div>
+                    @if (!string.IsNullOrEmpty(fb.Comments))
+                    {
+                        <p class="mb-0 small text-muted">@fb.Comments</p>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        new Chart(document.getElementById('ratingChart'), {
+            type: 'bar',
+            data: {
+                labels: [@Html.Raw(ratingLabels)],
+                datasets: [{
+                    label: 'Number of Reviews',
+                    data: [@ratingData],
+                    backgroundColor: ['#dc3545','#fd7e14','#ffc107','#20c997','#198754'],
+                    borderRadius: 6
+                }]
+            },
+            options: { responsive: true, plugins: { legend: { display: false } } }
+        });
+
+        new Chart(document.getElementById('categoryChart'), {
+            type: 'radar',
+            data: {
+                labels: ['Overall', 'Guide', 'Safety', 'Value'],
+                datasets: [{
+                    label: 'Average Score',
+                    data: [
+                        @Model.AverageOverall.ToString("0.00"),
+                        @Model.AverageGuide.ToString("0.00"),
+                        @Model.AverageSafety.ToString("0.00"),
+                        @Model.AverageValue.ToString("0.00")
+                    ],
+                    backgroundColor: 'rgba(0,105,148,0.2)',
+                    borderColor: '#006994',
+                    pointBackgroundColor: '#006994'
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: { r: { min: 0, max: 5, ticks: { stepSize: 1 } } }
+            }
+        });
+    </script>
+}

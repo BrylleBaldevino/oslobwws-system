@@ -1,0 +1,100 @@
+@model SmartTourism.Models.Booking
+@{
+    ViewData["Title"] = "Book Tour";
+    var tour = ViewBag.Tour as SmartTourism.Models.TourPackage;
+}
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="bi bi-calendar-plus me-2"></i>Book: @tour?.PackageName</h4>
+                </div>
+                <div class="card-body p-4">
+                    <!-- Tour Summary -->
+                    <div class="alert alert-info mb-4">
+                        <div class="row">
+                            <div class="col-sm-4">
+                                <strong>Price:</strong> ₱@tour?.PricePerPerson.ToString("N2") / person
+                            </div>
+                            <div class="col-sm-4">
+                                <strong>Duration:</strong> @tour?.DurationMinutes minutes
+                            </div>
+                            <div class="col-sm-4">
+                                <strong>Available:</strong> @tour?.AvailableSlots slots
+                            </div>
+                        </div>
+                    </div>
+
+                    <form asp-action="BookTour" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="TourPackageId" />
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="BookingDate" class="form-label fw-semibold"></label>
+                                <input asp-for="BookingDate" class="form-control" type="date"
+                                       min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                                <span asp-validation-for="BookingDate" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="TimeSlot" class="form-label fw-semibold"></label>
+                                <select asp-for="TimeSlot" class="form-select">
+                                    <option value="">-- Select time --</option>
+                                    <option value="05:30:00">5:30 AM (Sunrise Early Bird)</option>
+                                    <option value="06:00:00">6:00 AM</option>
+                                    <option value="07:00:00">7:00 AM</option>
+                                    <option value="08:30:00">8:30 AM</option>
+                                    <option value="09:00:00">9:00 AM</option>
+                                    <option value="10:00:00">10:00 AM</option>
+                                    <option value="11:00:00">11:00 AM</option>
+                                </select>
+                                <span asp-validation-for="TimeSlot" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="NumberOfPax" class="form-label fw-semibold"></label>
+                            <input asp-for="NumberOfPax" class="form-control" type="number" min="1"
+                                   max="@tour?.AvailableSlots" id="paxInput" />
+                            <span asp-validation-for="NumberOfPax" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="SpecialRequests" class="form-label fw-semibold"></label>
+                            <textarea asp-for="SpecialRequests" class="form-control" rows="3"
+                                      placeholder="Dietary requirements, accessibility needs, etc."></textarea>
+                        </div>
+
+                        <!-- Live total -->
+                        <div class="alert alert-success">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="fw-semibold">Estimated Total:</span>
+                                <span class="fs-4 fw-bold" id="totalDisplay">₱@tour?.PricePerPerson.ToString("N2")</span>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-check-circle me-2"></i>Confirm Booking
+                            </button>
+                            <a asp-controller="Tour" asp-action="Details" asp-route-id="@tour?.Id"
+                               class="btn btn-outline-secondary btn-lg">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const price = @tour?.PricePerPerson;
+        document.getElementById('paxInput').addEventListener('input', function () {
+            const total = (parseFloat(this.value) || 1) * price;
+            document.getElementById('totalDisplay').textContent = '₱' + total.toLocaleString('en-PH', { minimumFractionDigits: 2 });
+        });
+    </script>
+}
